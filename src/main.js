@@ -6,6 +6,7 @@ import { UI } from './ui.js';
 import { World } from './world.js';
 import { WORLD } from './config.js';
 import { translate } from './i18n.js';
+import { Leaderboard } from './leaderboard.js';
 
 const mount = document.getElementById('scene');
 const scene = new THREE.Scene();
@@ -40,7 +41,8 @@ mount.appendChild(renderer.domElement);
 let game;
 try {
   const world = new World(scene);
-  const ui = new UI(world);
+  const leaderboard = new Leaderboard();
+  const ui = new UI(world, leaderboard);
   const audio = new AudioEffects();
   game = new Game({ scene, camera, world, ui, audio });
   ui.showMenu();
@@ -73,6 +75,13 @@ try {
   document.querySelectorAll('[data-language]').forEach(button => {
     button.addEventListener('click', () => ui.setLanguage(button.dataset.language));
   });
+  document.getElementById('leaderboard-open').addEventListener('click', () => ui.openLeaderboard());
+  document.getElementById('leaderboard-open-over').addEventListener('click', () => ui.openLeaderboard());
+  document.getElementById('leaderboard-close').addEventListener('click', () => ui.closeLeaderboard());
+  document.querySelectorAll('[data-leaderboard-category]').forEach(button => {
+    button.addEventListener('click', () => ui.setLeaderboardCategory(button.dataset.leaderboardCategory));
+  });
+  document.getElementById('submit-score-btn').addEventListener('click', () => ui.submitScore(game));
 
   const touchControls = document.getElementById('touch-controls');
   const activeTouchPointers = new Map();
@@ -111,6 +120,10 @@ try {
   touchControls.addEventListener('lostpointercapture', event => releaseTouchPointer(event.pointerId));
 
   window.addEventListener('keydown', event => {
+    if (event.code === 'Escape' && !document.getElementById('leaderboard').classList.contains('hidden')) {
+      ui.closeLeaderboard();
+      return;
+    }
     game.handleKeyDown(event);
     updateDeviceLayout();
   });
@@ -128,6 +141,10 @@ try {
     updateDeviceLayout();
   });
   updateDeviceLayout();
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+      .catch(error => console.error('Service worker registration failed:', error));
+  }
 
   const clock = new THREE.Clock();
   let previousState = game.state;

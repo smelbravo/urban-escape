@@ -10,19 +10,28 @@ const timeText = seconds => {
 };
 
 export class UI {
-  constructor(world) {
+  constructor(world, leaderboard) {
     this.world = world;
+    this.leaderboard = leaderboard;
     this.elements = Object.fromEntries([
       'menu', 'gameover', 'hud', 'menu-btn', 'controls', 'rob-box', 'rob-title',
       'rob-bar', 'radio', 'wanted-stars', 'cash-txt', 'time-txt', 'cops-txt',
       'hp-bar', 'nitro-bar', 'final-stats', 'menu-top-cash', 'menu-top-time',
       'go-top-cash', 'go-top-time', 'minimap', 'map-canvas', 'map-coordinates',
-      'action-hint', 'touch-controls', 'rotate-prompt', 'error-message'
+      'action-hint', 'touch-controls', 'rotate-prompt', 'error-message',
+      'leaderboard', 'leaderboard-open', 'leaderboard-open-over', 'leaderboard-close',
+      'leaderboard-description', 'leaderboard-disclaimer', 'leaderboard-list', 'leaderboard-status',
+      'leaderboard-tab-time', 'leaderboard-tab-cash', 'nickname-input',
+      'submit-score-btn', 'score-submit-status'
     ].map(id => [id, document.getElementById(id)]));
     this.mapContext = this.elements['map-canvas'].getContext('2d');
     this.bestCash = Number(localStorage.getItem('fp3d_best_cash') || 0);
     this.bestTime = Number(localStorage.getItem('fp3d_best_time') || 0);
     this.language = localStorage.getItem('fp3d_language') === 'en' ? 'en' : DEFAULT_LANGUAGE;
+    this.leaderboardCategory = 'time';
+    this.leaderboardLoadVersion = 0;
+    this.scoreSubmitted = false;
+    this.elements['nickname-input'].value = localStorage.getItem('fp3d_nickname') || '';
     this.setLanguage(this.language, false);
     this.updateRecords(0, 0);
   }
@@ -60,7 +69,13 @@ export class UI {
       ['rotate-title', 'rotateTitle'], ['rotate-message', 'rotateMessage'],
       ['touch-enter-label', 'touchEnter'], ['touch-camera-label', 'touchCamera'],
       ['footer-nitro', 'footerNitro'], ['footer-nitro-touch', 'footerNitro'],
-      ['footer-run', 'footerRun']
+      ['footer-run', 'footerRun'], ['leaderboard-open', 'openLeaderboard'],
+      ['leaderboard-open-over', 'openLeaderboard'], ['leaderboard-title', 'leaderboardTitle'],
+      ['leaderboard-eyebrow', 'leaderboardEyebrow'],
+      ['leaderboard-disclaimer', 'leaderboardDisclaimer'],
+      ['leaderboard-tab-time', 'leaderboardTimeTab'], ['leaderboard-tab-cash', 'leaderboardCashTab'],
+      ['leaderboard-close', 'leaderboardClose'], ['nickname-label', 'nicknameLabel'],
+      ['submit-score-btn', 'saveScore']
     ];
     for (const [id, key] of ids) {
       if (id === 'rob-title') continue;
@@ -69,12 +84,15 @@ export class UI {
 
     document.getElementById('language-pt').setAttribute('aria-pressed', String(this.language === 'pt'));
     document.getElementById('language-en').setAttribute('aria-pressed', String(this.language === 'en'));
+    this.elements['leaderboard-close'].setAttribute('aria-label', this.t('leaderboardClose'));
+    this.elements['nickname-input'].placeholder = this.t('nicknamePlaceholder');
     this.elements.minimap.setAttribute('aria-label', this.t('radar'));
     this.elements['touch-controls'].setAttribute('aria-label', this.t('touchControls'));
     for (const [id, key] of [
       ['touch-forward', 'touchForward'], ['touch-left', 'touchLeft'],
       ['touch-back', 'touchBack'], ['touch-right', 'touchRight']
     ]) document.getElementById(id).setAttribute('aria-label', this.t(key));
+    this.setLeaderboardCategory(this.leaderboardCategory, false);
     this.world.setLanguage(this.language);
   }
 
@@ -99,12 +117,13 @@ export class UI {
   showMenu() {
     this.elements.menu.classList.remove('hidden');
     this.elements.gameover.classList.add('hidden');
-    for (const id of ['hud', 'menu-btn', 'controls', 'rob-box', 'radio', 'minimap', 'action-hint', 'touch-controls', 'rotate-prompt']) this.elements[id].classList.add('hidden');
+    for (const id of ['hud', 'menu-btn', 'controls', 'rob-box', 'radio', 'minimap', 'action-hint', 'touch-controls', 'rotate-prompt', 'leaderboard']) this.elements[id].classList.add('hidden');
   }
 
   startGame() {
     this.elements.menu.classList.add('hidden');
     this.elements.gameover.classList.add('hidden');
+    this.elements.leaderboard.classList.add('hidden');
     for (const id of ['hud', 'menu-btn', 'controls', 'radio', 'minimap']) this.elements[id].classList.remove('hidden');
     this.elements['rob-box'].classList.add('hidden');
   }
@@ -119,7 +138,109 @@ export class UI {
       time: timeText(game.chaseTime),
       wanted: game.wanted
     });
+    this.scoreSubmitted = false;
+    this.elements['submit-score-btn'].disabled = false;
+    this.elements['score-submit-status'].textContent = '';
     this.updateRecords(game.cash, game.chaseTime);
+  }
+
+  async openLeaderboard() {
+    this.leaderboardCategory = 'time';
+    this.elements['leaderboard'].classList.remove('hidden');
+    this.setLeaderboardCategory('time', false);
+    await this.loadLeaderboard();
+  }
+
+  closeLeaderboard() {
+    this.elements['leaderboard'].classList.add('hidden');
+  }
+
+  setLeaderboardCategory(category, load = true) {
+    this.leaderboardCategory = category === 'cash' ? 'cash' : 'time';
+    this.elements['leaderboard-tab-time'].setAttribute('aria-selected', String(this.leaderboardCategory === 'time'));
+    this.elements['leaderboard-tab-cash'].setAttribute('aria-selected', String(this.leaderboardCategory === 'cash'));
+    this.elements['leaderboard-description'].textContent = this.t(
+      this.leaderboardCategory === 'time' ? 'leaderboardTimeDescription' : 'leaderboardCashDescription'
+    );
+    if (load) return this.loadLeaderboard();
+  }
+
+  async loadLeaderboard() {
+    const list = this.elements['leaderboard-list'];
+    const status = this.elements['leaderboard-status'];
+    const category = this.leaderboardCategory;
+    const loadVersion = ++this.leaderboardLoadVersion;
+    list.replaceChildren();
+    status.textContent = this.t('leaderboardLoading');
+    if (!this.leaderboard.isConfigured) {
+      status.textContent = this.t('leaderboardSetup');
+      return;
+    }
+
+    try {
+      const entries = await this.leaderboard.load(category);
+      if (loadVersion !== this.leaderboardLoadVersion) return;
+      if (!entries.length) {
+        status.textContent = this.t('leaderboardEmpty');
+        return;
+      }
+      for (const [index, entry] of entries.entries()) {
+        const row = document.createElement('li');
+        const rank = document.createElement('span');
+        const nickname = document.createElement('span');
+        const score = document.createElement('strong');
+        rank.className = 'leaderboard-rank';
+        rank.textContent = String(index + 1).padStart(2, '0');
+        nickname.className = 'leaderboard-nickname';
+        nickname.textContent = entry.nickname;
+        score.textContent = category === 'time'
+          ? timeText(entry.chase_time)
+          : moneyText(entry.cash, this.language);
+        row.append(rank, nickname, score);
+        list.append(row);
+      }
+      status.textContent = '';
+    } catch (error) {
+      if (loadVersion !== this.leaderboardLoadVersion) return;
+      console.error('Leaderboard load failed:', error);
+      status.textContent = this.t('loadError');
+    }
+  }
+
+  async submitScore(game) {
+    const nickname = this.elements['nickname-input'].value.trim();
+    const status = this.elements['score-submit-status'];
+    const button = this.elements['submit-score-btn'];
+    if (!this.leaderboard.isConfigured) {
+      status.textContent = this.t('leaderboardSetup');
+      return;
+    }
+    if (nickname.length < 2 || nickname.length > 16 || /[\u0000-\u001f\u007f]/.test(nickname)) {
+      status.textContent = this.t('nicknameError');
+      this.elements['nickname-input'].focus();
+      return;
+    }
+    if (this.scoreSubmitted) return;
+
+    button.disabled = true;
+    button.textContent = this.t('submitLoading');
+    status.textContent = '';
+    try {
+      await this.leaderboard.submit({
+        nickname,
+        cash: Math.floor(game.cash),
+        chaseTime: Math.floor(game.chaseTime)
+      });
+      localStorage.setItem('fp3d_nickname', nickname);
+      this.scoreSubmitted = true;
+      status.textContent = this.t('submitSuccess');
+    } catch (error) {
+      console.error('Leaderboard submission failed:', error);
+      status.textContent = this.t('submitError');
+    } finally {
+      button.disabled = this.scoreSubmitted;
+      button.textContent = this.t('saveScore');
+    }
   }
 
   setRadio(message) {

@@ -41,6 +41,7 @@ export class Game {
     this.elapsed = 0;
     this.robberyProgress = 0;
     this.robberyTarget = null;
+    this.arrestProgress = 0;
     this.pickupTimer = 0;
     this.sirenTime = 0;
   }
@@ -77,6 +78,7 @@ export class Game {
     this.elapsed = 0;
     this.robberyProgress = 0;
     this.robberyTarget = null;
+    this.arrestProgress = 0;
     this.pickupTimer = 0;
     this.sirenTime = 0;
     this.state = 'playing';
@@ -135,13 +137,13 @@ export class Game {
       this.vehicleRecord.speed = 0;
       this.vehicleRecord.mesh.position.set(player.x, 0, player.z);
       this.vehicleRecord.mesh.rotation.y = -player.angle;
-      this.vehicleRecord.mesh.visible = true;
       if (!this.world.parkedCars.includes(this.vehicleRecord)) this.world.parkedCars.push(this.vehicleRecord);
       player.x += sideX;
       player.z += sideZ;
       player.speed = 0;
       player.onFoot = true;
       player.mesh.visible = false;
+      this.vehicleRecord.mesh.visible = true;
       player.mesh = this.pedestrian;
       player.mesh.position.set(player.x, 0, player.z);
       player.mesh.rotation.y = -player.angle;
@@ -475,6 +477,7 @@ export class Game {
   }
 
   updateCops(frameStep) {
+    let nearbyCop = false;
     this.cops.forEach((cop, index) => {
       let targetAngle = Math.atan2(this.player.x - cop.x, -(this.player.z - cop.z));
       const checkX = cop.x + Math.sin(cop.angle) * 75;
@@ -497,15 +500,24 @@ export class Game {
       cop.mesh.position.set(cop.x, 0, cop.z);
       cop.mesh.rotation.y = -cop.angle;
       if (Math.hypot(cop.x - this.player.x, cop.z - this.player.z) < 42) {
+        if (this.player.onFoot) nearbyCop = true;
         this.player.hp -= this.player.onFoot ? 18 * (frameStep / 60) : 10 * frameStep;
         const pushAngle = Math.atan2(this.player.z - cop.z, this.player.x - cop.x);
-        const push = this.player.onFoot ? 2.8 : 22;
+        const push = this.player.onFoot ? .5 : 22;
         this.player.x += Math.cos(pushAngle) * push * frameStep;
         this.player.z += Math.sin(pushAngle) * push * frameStep;
         cop.speed *= Math.pow(.4, frameStep);
         this.player.speed *= Math.pow(.75, frameStep);
       }
     });
+    if (this.player.onFoot) {
+      this.arrestProgress = nearbyCop
+        ? this.arrestProgress + frameStep / 60
+        : Math.max(0, this.arrestProgress - frameStep / 60 * 1.5);
+      if (this.arrestProgress >= 1.5) this.player.hp = 0;
+    } else {
+      this.arrestProgress = 0;
+    }
   }
 
   updateHelicopters(dt, frameStep) {

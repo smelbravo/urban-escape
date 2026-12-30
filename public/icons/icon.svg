@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#172943"/>
+      <stop offset="1" stop-color="#09111f"/>
+    </linearGradient>
+    <linearGradient id="car" x2="0" y2="1">
+      <stop stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#e82f4a"/>
+    </linearGradient>
+    <linearGradient id="siren">
+      <stop stop-color="#35b8ff"/>
+      <stop offset=".5" stop-color="#edf7ff"/>
+      <stop offset="1" stop-color="#ff405a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <path d="M0 220h82v-70h62v91h52V119h73v122h45v-83h61v92h55v-64h82v170H0z" fill="#263951"/>
+  <path d="M0 271h512v89H0z" fill="#33465e"/>
+  <path d="M0 328h512v184H0z" fill="#141f30"/>
+  <path d="m187 512 53-185h32l53 185z" fill="#26364a"/>
+  <path d="m255 512 5-28 3-32 2-31 2-28 2-27 2-24h8l2 24 2 27 2 28 2 31 3 32 5 28z" fill="#d9e8f4"/>
+  <path d="M164 394c6-15 17-28 32-35l25-12 17-29h38l18 29 24 12c16 8 27 20 33 35l12 58c2 10-5 18-15 18H167c-10 0-17-8-15-18z" fill="url(#car)" stroke="#ffb16d" stroke-width="5"/>
+  <path d="m231 354 16-25h29l17 25 13 10h-88z" fill="#a9d8ed"/>
+  <path d="M214 372h85l19 11h-123z" fill="#d9eef7"/>
+  <path d="M217 386h79" stroke="#81283b" stroke-width="5" stroke-linecap="round"/>
+  <rect x="231" y="338" width="50" height="9" rx="4.5" fill="url(#siren)"/>
+  <path d="m167 418 27-4v19l-28 5zm150-4 28 4 2 20-30-5z" fill="#ffefca"/>
+  <path d="m178 460 33 3v15h-38zm124 3 33-3 5 18h-38z" fill="#551f34"/>
+  <circle cx="181" cy="199" r="7" fill="#53baff"/>
+  <circle cx="390" cy="222" r="6" fill="#ff6574"/>
+  <path d="M104 285h304" stroke="#6b819a" stroke-width="3" opacity=".55"/>
+</svg>

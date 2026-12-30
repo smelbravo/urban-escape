@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#09111f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Fuga Urbana" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/icon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/icon-192.png" />
     <title>Fuga Urbana</title>
   </head>
   <body>
@@ -24,6 +30,7 @@
             <div><small id="menu-cash-label">TOP DINHEIRO</small><strong id="menu-top-cash">0 €</strong></div>
             <div><small id="menu-time-label">TOP TEMPO</small><strong id="menu-top-time">00:00</strong></div>
           </div>
+          <button id="leaderboard-open" class="secondary-button" type="button">CLASSIFICAÇÃO</button>
           <div class="language-picker" role="group" aria-labelledby="language-label">
             <span id="language-label">IDIOMA</span>
             <button id="language-pt" type="button" data-language="pt" aria-pressed="true">PT</button>
@@ -42,7 +49,29 @@
             <div><small id="go-cash-label">TOP DINHEIRO</small><strong id="go-top-cash">0 €</strong></div>
             <div><small id="go-time-label">TOP TEMPO</small><strong id="go-top-time">00:00</strong></div>
           </div>
+          <div class="score-submit">
+            <label id="nickname-label" for="nickname-input">NICKNAME</label>
+            <input id="nickname-input" type="text" maxlength="16" minlength="2" autocomplete="nickname" />
+            <button id="submit-score-btn" class="secondary-button" type="button">GUARDAR RESULTADO</button>
+            <p id="score-submit-status" class="score-submit-status" role="status" aria-live="polite"></p>
+          </div>
+          <button id="leaderboard-open-over" class="secondary-button" type="button">CLASSIFICAÇÃO</button>
           <button id="restart-btn" class="primary-button">TENTAR NOVAMENTE</button>
+        </div>
+      </section>
+      <section id="leaderboard" class="overlay hidden leaderboard-overlay">
+        <div class="menu-card leaderboard-card" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+          <button id="leaderboard-close" class="leaderboard-close" type="button" aria-label="Fechar">×</button>
+          <span id="leaderboard-eyebrow" class="eyebrow">FUGA URBANA</span>
+          <h2 id="leaderboard-title">MELHORES FUGAS</h2>
+          <div class="leaderboard-tabs" role="tablist">
+            <button id="leaderboard-tab-time" type="button" role="tab" data-leaderboard-category="time" aria-selected="true">TEMPO DE FUGA</button>
+            <button id="leaderboard-tab-cash" type="button" role="tab" data-leaderboard-category="cash" aria-selected="false">DINHEIRO</button>
+          </div>
+          <p id="leaderboard-description" class="leaderboard-description"></p>
+          <p id="leaderboard-disclaimer" class="leaderboard-disclaimer"></p>
+          <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          <p id="leaderboard-status" class="leaderboard-status" role="status" aria-live="polite"></p>
         </div>
       </section>
       <section id="hud" class="hud hidden" aria-live="polite">
