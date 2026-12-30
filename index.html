@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#09111f" />
+    <title>Fuga Urbana</title>
+  </head>
+  <body>
+    <main id="game">
+      <div id="scene"></div>
+      <section id="menu" class="overlay">
+        <div class="menu-card">
+          <span id="menu-eyebrow" class="eyebrow">CIDADE EM ALERTA</span>
+          <h1><span id="title-start">Fuga</span> <span id="title-end">Urbana</span></h1>
+          <p id="menu-tagline">Explora a cidade, assalta os alvos, rouba carros e foge à polícia.</p>
+          <div class="target-legend">
+            <span>🏪 <span id="legend-shop">Loja · 1★</span></span>
+            <span>💎 <span id="legend-jewelry">Joalharia · 2★</span></span>
+            <span>🏛️ <span id="legend-museum">Museu · 2★</span></span>
+            <span>🏦 <span id="legend-bank">Banco · 3★</span></span>
+          </div>
+          <div class="records">
+            <div><small id="menu-cash-label">TOP DINHEIRO</small><strong id="menu-top-cash">0 €</strong></div>
+            <div><small id="menu-time-label">TOP TEMPO</small><strong id="menu-top-time">00:00</strong></div>
+          </div>
+          <div class="language-picker" role="group" aria-labelledby="language-label">
+            <span id="language-label">IDIOMA</span>
+            <button id="language-pt" type="button" data-language="pt" aria-pressed="true">PT</button>
+            <button id="language-en" type="button" data-language="en" aria-pressed="false">EN</button>
+          </div>
+          <button id="start-btn" class="primary-button">JOGAR AGORA</button>
+          <p id="menu-hint" class="menu-hint">WASD para conduzir ou andar · E para sair, entrar e roubar carros · Espaço para nitro</p>
+        </div>
+      </section>
+      <section id="gameover" class="overlay hidden">
+        <div class="menu-card">
+          <span id="gameover-eyebrow" class="eyebrow">FIM DA FUGA</span>
+          <h1><span id="gameover-start">Foste</span> <span id="gameover-end">detido</span></h1>
+          <p id="final-stats"></p>
+          <div class="records">
+            <div><small id="go-cash-label">TOP DINHEIRO</small><strong id="go-top-cash">0 €</strong></div>
+            <div><small id="go-time-label">TOP TEMPO</small><strong id="go-top-time">00:00</strong></div>
+          </div>
+          <button id="restart-btn" class="primary-button">TENTAR NOVAMENTE</button>
+        </div>
+      </section>
+      <section id="hud" class="hud hidden" aria-live="polite">
+        <div id="wanted-stars" class="stars">☆☆☆☆☆</div>
+        <div class="stat"><span id="cash-label">DINHEIRO</span><strong id="cash-txt">0 €</strong></div>
+        <div class="stat"><span id="time-label">TEMPO EM FUGA</span><strong id="time-txt">00:00</strong></div>
+        <div class="stat"><span id="police-label">POLÍCIA / HELIS</span><strong id="cops-txt">0 / 0</strong></div>
+        <div class="meter-row"><span id="armor-label">BLINDAGEM</span><div class="meter"><i id="hp-bar"></i></div></div>
+        <div class="meter-row"><span id="nitro-label">NITRO</span><div class="meter"><i id="nitro-bar"></i></div></div>
+      </section>
+      <button id="menu-btn" class="menu-button hidden">⌂ <span id="menu-button-label">MENU</span> <kbd>ESC</kbd></button>
+      <aside id="controls" class="controls hidden">
+        <b id="controls-title">CONTROLOS</b><br /><span id="controls-drive"></span><br />
+        <span id="controls-steer"></span><br /><span id="controls-enter"></span> · <span id="controls-sprint"></span><br />
+        <span id="footer-nitro">ESPAÇO · NITRO</span> · <span id="controls-camera"></span><br />
+        <span id="controls-sound"></span> · <span id="controls-menu"></span>
+      </aside>
+      <section id="rob-box" class="rob-box hidden">
+        <strong id="rob-title">A ASSALTAR...</strong>
+        <div class="meter rob-meter"><i id="rob-bar"></i></div>
+      </section>
+      <div id="radio" class="radio hidden">📻 Rádio: cidade tranquila.</div>
+      <div id="action-hint" class="action-hint hidden"></div>
+      <section id="minimap" class="minimap hidden" aria-label="Minimapa da cidade">
+        <div class="map-heading"><span id="map-title">RADAR LOCAL</span><strong id="map-coordinates">BAIRRO 01 · 01</strong></div>
+        <div class="map-canvas-frame"><canvas id="map-canvas" width="384" height="384"></canvas></div>
+        <div class="map-legend">
+          <span><i class="legend-player"></i><span id="map-legend-player">Tu</span></span>
+          <span><i class="legend-target"></i><span id="map-legend-target">Alvo</span></span>
+          <span><i class="legend-vehicle"></i><span id="map-legend-car">Carro</span></span>
+          <span><i class="legend-cop"></i><span id="map-legend-police">Polícia</span></span>
+        </div>
+      </section>
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Controlos tácteis">
+        <div class="touch-pad">
+          <button id="touch-forward" type="button" data-control="KeyW" aria-label="Acelerar ou andar para a frente">▲</button>
+          <button id="touch-left" type="button" data-control="KeyA" aria-label="Virar à esquerda">◀</button>
+          <button id="touch-back" type="button" data-control="KeyS" aria-label="Travar ou andar para trás">▼</button>
+          <button id="touch-right" type="button" data-control="KeyD" aria-label="Virar à direita">▶</button>
+        </div>
+        <div class="touch-actions">
+          <button class="touch-nitro" type="button" data-control="Space">⚡ <span id="footer-nitro-touch">NITRO</span></button>
+          <button type="button" data-control="ShiftLeft"><span id="footer-run">CORRER</span></button>
+          <button type="button" data-action="KeyE"><span id="touch-enter-label">ENTRAR / SAIR</span></button>
+          <button type="button" data-action="KeyC"><span id="touch-camera-label">CÂMARA</span></button>
+        </div>
+      </div>
+      <section id="rotate-prompt" class="rotate-prompt hidden" role="status" aria-live="polite">
+        <div class="rotate-card"><span aria-hidden="true">↻</span><strong id="rotate-title">RODA O TELEMÓVEL</strong><p id="rotate-message">Este jogo funciona melhor na horizontal.</p></div>
+      </section>
+      <div id="error-message" class="error-message hidden"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
